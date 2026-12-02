@@ -38,6 +38,29 @@ loop-pack-be-l2-vol3-java 템플릿(Spring Boot 3.4 / Java 멀티모듈)을 기�
 - MySQL DB: `commerce`, Kafka 기본 group: `commerce-default-consumer`
 - `loopers` 문자열은 모두 제거됨 — 새 코드에도 쓰지 않는다.
 
+## 설계 문서 규칙 (`docs/design/roundNN-주제/`)
+- 라운드 순서: Notion "Loop:Pak Backend VOL.3" 발제의 Round 1~10 퀘스트 순.
+- 단계별 파일 (해당 라운드에 의미가 적으면 "N/A + 한 줄 이유")
+  - `00-quest.md` : 원문 퀘스트 요약 (Claude 작성)
+  - `01-requirements` : FR / NFR / 범위 밖 / 모호한 점 질문 / 가정
+  - `02-estimation` : 규모 추정 (DAU, QPS, 용량, 읽기/쓰기 비율 → 병목 후보)
+  - `03-api-design` : 엔드포인트, Request/Response, 에러 매핑
+  - `04-domain-model` : 클래스 다이어그램, 애그리거트, VO, 포트(DIP)
+  - `05-erd` : 논리 ERD (테이블, 관계, 제약)
+  - `06-sequence` : 유스케이스 흐름 (4계층 경계, 실패 흐름 포함)
+  - `07-high-level-design` : 규모에 따른 인프라 구성과 선택 이유
+  - `08-deep-dive-{쟁점}` : 핵심 쟁점, **대안 비교 필수**, 물리 모델 변경(인덱스·비정규화 등)
+  - `09-wrap-up` : 트레이드오프, 한계, 10배 트래픽, 예상 꼬리질문
+- 작성 사이클 (단계마다)
+  1. 사용자가 `NN-xxx.md`를 직접 작성 → "다 썼어"
+  2. 그 후에만 Claude가 **같은 단계의 문서를 처음부터 새로 작성**해 `NN-xxx.ref.md`로 저장한다. 비교용이므로 반드시 별도 파일로 만든다.
+     - 사용자 문서(`NN-xxx.md`)는 수정하지 않는다 (오타 포함, 지적은 review에만).
+     - ref는 사용자 문서를 첨삭한 것이 아니라 `00-quest.md`와 확정된 이전 단계 문서만 근거로 독립 작성한다 (같은 목차/섹션 구조로 써서 비교하기 쉽게).
+     - **사용자 작성 전에 ref를 만들거나 내용을 미리 주지 않는다.**
+  3. Claude가 `NN-xxx.review.md` 초안(놓친 것+원인 / 더 잘한 것 / 판단 갈린 지점 / 다음 습관) → 토론 후 최종 결정 기록
+- 이후 라운드는 이전 문서를 링크하고 변경분만 작성. 구현은 모든 단계 확정 후.
+- 다이어그램은 Mermaid.
+
 ## 명령어
 - 로컬 인프라: `docker-compose -f ./docker/infra-compose.yml up`
 - 모니터링: `docker-compose -f ./docker/monitoring-compose.yml up` (Grafana :3000, admin/admin)
